@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastEarn - اربح المال</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <style>
+        :root { --main: #6d28d9; }
+        body { font-family: sans-serif; margin: 0; text-align: center; background: #f9fafb; }
+        .hero { background: linear-gradient(135deg, #6d28d9, #4f46e5); color: white; padding: 50px 20px; border-bottom-left-radius: 40px; border-bottom-right-radius: 40px; }
+        .google-btn { background: white; color: #444; padding: 12px 25px; border-radius: 25px; border: none; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-top: 20px; display: inline-flex; align-items: center; gap: 10px; }
+        .steps { padding: 20px; }
+        .step { background: white; margin: 15px; padding: 20px; border-radius: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+    <div id="landing-page">
+        <section class="hero">
+            <h1>اربح المال عبر الإنترنت بسهولة!</h1>
+            <p>شارك الروابط واكسب المال</p>
+            <button class="google-btn" onclick="login()">
+                <img src="https://www.gstatic.com/images/branding/product/1x/googleg_48dp.png" width="20">
+                تسجيل الدخول بواسطة Google
+            </button>
+        </section>
+
+        <section class="steps">
+            <div class="step"><h3>1. إنشاء حساب</h3><p>سجل دخولك بجوجل بضغطة واحدة</p></div>
+            <div class="step"><h3>2. شارك الروابط</h3><p>انسخ رابطك وانشره في السوشيال ميديا</p></div>
+            <div class="step"><h3>3. سحب الأرباح</h3><p>سحب فوري عند الوصول للحد الأدنى</p></div>
+        </section>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBf5F5vhbpu8fjp4rS9M-Uj-gUPR88qbds",
+            authDomain: "my-site-6f7ff.firebaseapp.com",
+            databaseURL: "https://my-site-6f7ff-default-rtdb.firebaseio.com",
+            projectId: "my-site-6f7ff",
+            storageBucket: "my-site-6f7ff.firebasestorage.app",
+            messagingSenderId: "171038692625",
+            appId: "1:171038692625:web:4f5d02855d65aef7a768b0"
+        };
+        firebase.initializeApp(firebaseConfig);
+
+        // وظيفة تسجيل الدخول
+        function login() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            firebase.auth().signInWithPopup(provider).then(() => {
+                window.location.href = "dashboard.html";
+            });
+        }
+
+        // محرك احتساب الضغطات
+        const urlParams = new URLSearchParams(window.location.search);
+        const refId = urlParams.get('ref');
+        if (refId) {
+            document.body.innerHTML = "<h1>جاري تحويلك...</h1>";
+            firebase.database().ref('Users/' + refId).transaction(data => {
+                if (data) {
+                    data.clicks = (data.clicks || 0) + 1;
+                    data.total_earnings = Number(((data.total_earnings || 0) + 0.02).toFixed(2));
+                }
+                return data;
+            }).then(() => {
+                window.location.href = "https://t.me/your_channel"; // حطي رابط قناتك هنا
+            });
+        }
+    </script>
+</body>
+</html>
