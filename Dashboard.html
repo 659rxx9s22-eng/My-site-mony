@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الأرباح</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <style>
+        body { font-family: sans-serif; background: #f3f4f6; margin: 0; padding: 20px; }
+        .card { background: white; border-radius: 20px; padding: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .earnings-box { background: #6d28d9; color: white; padding: 20px; border-radius: 15px; margin-top: 15px; }
+        .withdraw-btn { background: #8b5cf6; color: white; border: none; padding: 12px 40px; border-radius: 25px; font-weight: bold; margin-top: 15px; width: 100%; cursor: pointer; }
+        .info-row { display: flex; justify-content: space-between; margin-top: 20px; border-top: 1px solid #eee; padding-top: 10px; }
+        .link-box { background: #eee; padding: 10px; border-radius: 10px; margin-top: 20px; word-break: break-all; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h3 id="userName">أهلاً بك..</h3>
+        <img src="https://cdn-icons-png.flaticon.com/512/2150/2150150.png" width="80">
+        <div class="earnings-box">
+            <p>إجمالي الإيرادات</p>
+            <h1 id="balance">0.00 $</h1>
+            <button class="withdraw-btn" onclick="requestWithdraw()">سحب</button>
+        </div>
+
+        <div class="info-row">
+            <div><small>النقرات</small><br><b id="clicks">0</b></div>
+            <div><small>قابل للسحب</small><br><b id="withdrawable">0.00 $</b></div>
+        </div>
+
+        <div class="link-box">
+            <p>رابط الترويج الخاص بك:</p>
+            <b id="myLink">جاري التحميل...</b>
+        </div>
+    </div>
+
+    <script>
+        // نفس الـ Config اللي فوق
+        const firebaseConfig = {
+            apiKey: "AIzaSyBf5F5vhbpu8fjp4rS9M-Uj-gUPR88qbds",
+            authDomain: "my-site-6f7ff.firebaseapp.com",
+            databaseURL: "https://my-site-6f7ff-default-rtdb.firebaseio.com",
+            projectId: "my-site-6f7ff",
+            storageBucket: "my-site-6f7ff.firebasestorage.app",
+            messagingSenderId: "171038692625",
+            appId: "1:171038692625:web:4f5d02855d65aef7a768b0"
+        };
+        firebase.initializeApp(firebaseConfig);
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                document.getElementById('userName').innerText = "أهلاً، " + user.displayName;
+                const myUrl = window.location.origin + "/index.html?ref=" + user.uid;
+                document.getElementById('myLink').innerText = myUrl;
+
+                // جلب البيانات من الفايربيس
+                firebase.database().ref('Users/' + user.uid).on('value', snapshot => {
+                    const data = snapshot.val();
+                    if (data) {
+                        document.getElementById('balance').innerText = (data.total_earnings || 0) + " $";
+                        document.getElementById('clicks').innerText = data.clicks || 0;
+                        document.getElementById('withdrawable').innerText = (data.total_earnings || 0) + " $";
+                    } else {
+                        // إنشاء سجل جديد للمستخدم إذا كان أول مرة يسجل
+                        firebase.database().ref('Users/' + user.uid).set({
+                            name: user.displayName,
+                            clicks: 0,
+                            total_earnings: 0
+                        });
+                    }
+                });
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        function requestWithdraw() {
+            alert("سيتم فتح طلبات السحب عند وصولك لـ 15$");
+        }
+    </script>
+</body>
+</html>
